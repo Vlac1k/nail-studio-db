@@ -1,0 +1,15 @@
+name: Database checks
+on: [push, pull_request]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create disposable credentials
+        run: |
+          for key in STUDIO_BOOTSTRAP_PASSWORD STUDIO_OWNER_PASSWORD STUDIO_APP_PASSWORD DJANGO_SECRET_KEY; do
+            printf '%s=%s\n' "$key" "$(openssl rand -hex 32)" >> .env
+          done
+      - run: docker compose run --rm test
+      - if: always()
+        run: docker compose down -v

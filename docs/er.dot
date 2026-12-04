@@ -1,0 +1,72 @@
+digraph Studio {
+graph [rankdir=LR, bgcolor="white", pad=0.25, pack=36, packmode="array_it2",
+       splines=polyline, nodesep=0.33, ranksep=0.88, dpi=170,
+       fontname="Arial", labelloc=t, fontsize=18,
+       label="Студия маникюра · ER-диаграмма\nПунктирная рамка обозначает ссылку на полную карточку с тем же именем"];
+node [shape=plain, fontname="Arial", fontsize=11];
+edge [arrowsize=0.55, color="#53657A", fontcolor="#394A60", fontname="Arial",
+      fontsize=10, labelangle=28, labeldistance=1.85];
+subgraph cluster_booking {
+  graph [label="Запись и расписание", labeljust=l, fontsize=15, color="#C6D3E1", style=rounded, margin=18, sortv=0];
+  client [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>client</B></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">UQ phone</TD></TR><TR><TD ALIGN="LEFT">full_name</TD></TR></TABLE>>];
+  master [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>master</B></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">full_name</TD></TR><TR><TD ALIGN="LEFT">is_active</TD></TR></TABLE>>];
+  service [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>service</B></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">UQ name</TD></TR><TR><TD ALIGN="LEFT">duration_min, is_active</TD></TR></TABLE>>];
+  appointment [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>appointment</B></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">FK client_id, master_id, service_id</TD></TR><TR><TD ALIGN="LEFT">starts_at, ends_at, status</TD></TR><TR><TD ALIGN="LEFT">agreed_price, duration_min, created_at</TD></TR></TABLE>>];
+  work_interval [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>work_interval</B></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">FK master_id</TD></TR><TR><TD ALIGN="LEFT">starts_at, ends_at</TD></TR></TABLE>>];
+  master_service [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>master_service</B></TD></TR><TR><TD ALIGN="LEFT">PK FK master_id</TD></TR><TR><TD ALIGN="LEFT">PK FK service_id</TD></TR></TABLE>>];
+  service_price [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>service_price</B></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">FK service_id</TD></TR><TR><TD ALIGN="LEFT">UQ service_id + valid_from</TD></TR><TR><TD ALIGN="LEFT">price, valid_from, valid_to</TD></TR></TABLE>>];
+  account [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>account</B></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">UQ username</TD></TR><TR><TD ALIGN="LEFT">FK UQ master_id</TD></TR><TR><TD ALIGN="LEFT">role, password_hash, is_active</TD></TR></TABLE>>];
+  master -> account [taillabel="0..1", headlabel="0..1"];
+  master -> master_service [taillabel="1", headlabel="0..*"];
+  booking_service [shape=box, style="rounded,dashed", margin="0.11,0.07", color="#6D8095", label="service"];
+  booking_service -> master_service [taillabel="1", headlabel="0..*"];
+  master -> work_interval [taillabel="1", headlabel="0..*"];
+  service -> service_price [taillabel="1", headlabel="0..*"];
+  client -> appointment [taillabel="1", headlabel="0..*"];
+  master -> appointment [taillabel="1", headlabel="0..*"];
+  service -> appointment [taillabel="1", headlabel="0..*"];
+}
+subgraph cluster_stock {
+  graph [label="Материалы и склад", labeljust=l, fontsize=15, color="#C6D3E1", style=rounded, margin=18, sortv=1];
+  material [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>material</B></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">UQ name</TD></TR><TR><TD ALIGN="LEFT">unit, is_active</TD></TR></TABLE>>];
+  service_material [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>service_material</B></TD></TR><TR><TD ALIGN="LEFT">PK FK service_id</TD></TR><TR><TD ALIGN="LEFT">PK FK material_id</TD></TR><TR><TD ALIGN="LEFT">quantity</TD></TR></TABLE>>];
+  stock_operation [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>stock_operation</B></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">FK UQ appointment_id</TD></TR><TR><TD ALIGN="LEFT">FK actor_id</TD></TR><TR><TD ALIGN="LEFT">operation_type, occurred_at, note</TD></TR></TABLE>>];
+  stock_entry [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>stock_entry</B></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">FK operation_id, material_id</TD></TR><TR><TD ALIGN="LEFT">UQ operation_id + material_id</TD></TR><TR><TD ALIGN="LEFT">quantity_delta</TD></TR></TABLE>>];
+  stock_balance [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>stock_balance</B></TD></TR><TR><TD ALIGN="LEFT">PK FK material_id</TD></TR><TR><TD ALIGN="LEFT">quantity</TD></TR></TABLE>>];
+  stock_account [shape=box, style="rounded,dashed", margin="0.11,0.07", color="#6D8095", label="account"];
+  stock_appointment [shape=box, style="rounded,dashed", margin="0.11,0.07", color="#6D8095", label="appointment"];
+  stock_service [shape=box, style="rounded,dashed", margin="0.11,0.07", color="#6D8095", label="service"];
+  stock_service -> service_material [taillabel="1", headlabel="0..*"];
+  material -> service_material [taillabel="1", headlabel="0..*"];
+  stock_appointment -> stock_operation [taillabel="0..1", headlabel="0..1"];
+  stock_account -> stock_operation [taillabel="0..1", headlabel="0..*"];
+  stock_operation -> stock_entry [taillabel="1", headlabel="0..*"];
+  material -> stock_entry [taillabel="1", headlabel="0..*"];
+  material -> stock_balance [taillabel="1", headlabel="0..1"];
+}
+subgraph cluster_history {
+  graph [label="История визитов и отзывы", labeljust=l, fontsize=15, color="#C6D3E1", style=rounded, margin=18, sortv=2];
+  appointment_event [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>appointment_event</B></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">FK appointment_id, actor_id</TD></TR><TR><TD ALIGN="LEFT">event_type, occurred_at, reason</TD></TR><TR><TD ALIGN="LEFT">old_data, new_data</TD></TR></TABLE>>];
+  review [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>review</B></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">FK UQ appointment_id</TD></TR><TR><TD ALIGN="LEFT">rating, comment, created_at</TD></TR></TABLE>>];
+  master_rating_stats [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>master_rating_stats</B></TD></TR><TR><TD ALIGN="LEFT">PK FK master_id</TD></TR><TR><TD ALIGN="LEFT">reviews_count, rating_sum</TD></TR></TABLE>>];
+  history_account [shape=box, style="rounded,dashed", margin="0.11,0.07", color="#6D8095", label="account"];
+  history_appointment [shape=box, style="rounded,dashed", margin="0.11,0.07", color="#6D8095", label="appointment"];
+  history_master [shape=box, style="rounded,dashed", margin="0.11,0.07", color="#6D8095", label="master"];
+  history_appointment -> appointment_event [taillabel="1", headlabel="0..*"];
+  history_account -> appointment_event [taillabel="0..1", headlabel="0..*"];
+  history_appointment -> review [taillabel="1", headlabel="0..1"];
+  history_master -> master_rating_stats [taillabel="1", headlabel="0..1"];
+}
+subgraph cluster_support {
+  graph [label="Импорт, аудит и тестовые данные", labeljust=l, fontsize=15, color="#C6D3E1", style=rounded, margin=18, sortv=3];
+  appointment_import_row [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>appointment_import_row</B></TD></TR><TR><TD ALIGN="LEFT">PK batch_id, row_no</TD></TR><TR><TD ALIGN="LEFT">FK appointment_id</TD></TR><TR><TD ALIGN="LEFT">fields</TD></TR></TABLE>>];
+  appointment_import_error [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>appointment_import_error</B></TD></TR><TR><TD ALIGN="LEFT">PK FK batch_id, row_no</TD></TR><TR><TD ALIGN="LEFT">sqlstate, reason</TD></TR></TABLE>>];
+  audit_log [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>audit_log</B></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">FK actor_id</TD></TR><TR><TD ALIGN="LEFT">table_name, operation, occurred_at</TD></TR><TR><TD ALIGN="LEFT">db_user, old_data, new_data</TD></TR></TABLE>>];
+  seed_run [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="6" CELLSPACING="0"><TR><TD BGCOLOR="#E6EFF8"><B>seed_run</B></TD></TR><TR><TD ALIGN="LEFT">PK name</TD></TR><TR><TD ALIGN="LEFT">appointments, run_at</TD></TR></TABLE>>];
+  support_account [shape=box, style="rounded,dashed", margin="0.11,0.07", color="#6D8095", label="account"];
+  support_appointment [shape=box, style="rounded,dashed", margin="0.11,0.07", color="#6D8095", label="appointment"];
+  support_account -> audit_log [taillabel="0..1", headlabel="0..*"];
+  support_appointment -> appointment_import_row [taillabel="0..1", headlabel="0..*"];
+  appointment_import_row -> appointment_import_error [taillabel="1", headlabel="0..1"];
+}
+}

@@ -1,0 +1,59 @@
+x-django-env: &django-env
+  DB_NAME: studio
+  DB_HOST: db
+  DB_PORT: 5432
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Generate a Django secret key in .env}
+services:
+  db:
+    image: postgres:16.16
+    environment:
+      POSTGRES_USER: studio_bootstrap
+      POSTGRES_DB: studio
+      POSTGRES_PASSWORD: ${STUDIO_BOOTSTRAP_PASSWORD:?Set bootstrap password in .env}
+      STUDIO_OWNER_PASSWORD: ${STUDIO_OWNER_PASSWORD:?Set owner password in .env}
+      STUDIO_APP_PASSWORD: ${STUDIO_APP_PASSWORD:?Set app password in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/bootstrap.sh:/docker-entrypoint-initdb.d/10-studio.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U studio_bootstrap -d studio"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  web:
+    build: .
+    environment:
+      <<: *django-env
+      DB_USER: studio_app
+      DB_PASSWORD: ${STUDIO_APP_PASSWORD:?Set app password in .env}
+    command: ["gunicorn", "studio_db.wsgi:application", "--bind", "0.0.0.0:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+  manage:
+    build: .
+    profiles: ["tools"]
+    environment:
+      <<: *django-env
+      DB_USER: studio_owner
+      DB_PASSWORD: ${STUDIO_OWNER_PASSWORD:?Set owner password in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["python", "manage.py"]
+  test:
+    build: .
+    profiles: ["tools"]
+    environment:
+      <<: *django-env
+      DB_USER: studio_bootstrap
+      DB_PASSWORD: ${STUDIO_BOOTSTRAP_PASSWORD:?Set bootstrap password in .env}
+      STUDIO_OWNER_PASSWORD: ${STUDIO_OWNER_PASSWORD:?Set owner password in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["python", "-m", "pytest"]
+volumes:
+  pgdata:

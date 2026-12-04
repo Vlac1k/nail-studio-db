@@ -1,0 +1,25 @@
+PostgreSQL 16.16. Миграции и команды Django проверены на локальном экземпляре.
+
+........Контроль миграции. До (2, Decimal('2500.00'), 'bd88dbadf75cefee325ff75b4cebb959'). После (2, Decimal('2500.00'), 'bd88dbadf75cefee325ff75b4cebb959').
+..
+10 passed in 1.30s
+  status   | count
+-----------+-------
+ cancelled |    60
+ completed |   357
+ no_show   |    60
+ scheduled |   123
+(4 rows)
+
+ visits | events | movements
+--------+--------+-----------
+    600 |   1078 |       359
+(1 row)
+
+ ledger_discrepancies
+----------------------
+                    0
+(1 row)
+
+Пакет b7ee49e4-d24b-4da9-84a6-83e99445e6e3. Принято: 2. Отклонено: 4.
+200 {'status': 'ok'}
