@@ -3,6 +3,9 @@ on: [push, pull_request]
 jobs:
   tests:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: participant-1
     steps:
       - uses: actions/checkout@v4
       - name: Create disposable credentials
