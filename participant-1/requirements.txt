@@ -4,6 +4,6 @@ pytest==8.4.2
 pytest-django==4.11.1
 gunicorn==23.0.0
 djangorestframework==3.16.1
-djangorestframework-simplejwt==5.5.1
+PyJWT==2.10.1
 drf-spectacular==0.28.0
 django-filter==25.1
