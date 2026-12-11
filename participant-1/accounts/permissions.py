@@ -1,4 +1,4 @@
-from rest_framework.permissions import BasePermission
+from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 
 def _role(request):
@@ -23,3 +23,15 @@ class IsMaster(BasePermission):
 class IsAdminOrMaster(BasePermission):
     def has_permission(self, request, view):
         return _role(request) in ("admin", "master")
+
+
+class IsAdminOrReadOnly(BasePermission):
+    """Читать могут админ и мастер, изменять только админ."""
+
+    message = "Изменять данные может только администратор."
+
+    def has_permission(self, request, view):
+        role = _role(request)
+        if request.method in SAFE_METHODS:
+            return role in ("admin", "master")
+        return role == "admin"

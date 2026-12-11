@@ -39,8 +39,9 @@ REST_FRAMEWORK = {
         "django_filters.rest_framework.DjangoFilterBackend",
         "rest_framework.filters.OrderingFilter",
     ],
-    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.LimitOffsetPagination",
+    "DEFAULT_PAGINATION_CLASS": "api.pagination.StandardPagination",
     "PAGE_SIZE": 20,
+    "EXCEPTION_HANDLER": "api.exception_handler.exception_handler",
     "UNAUTHENTICATED_USER": None,
     "UNAUTHENTICATED_TOKEN": None,
     "DEFAULT_AUTHENTICATION_CLASSES": ["accounts.authentication.JWTAuthentication"],
@@ -50,6 +51,13 @@ REST_FRAMEWORK = {
 SPECTACULAR_SETTINGS = {
     "TITLE": "Studio API",
     "VERSION": "1.0.0",
+    "DESCRIPTION": (
+        "Ошибки БД переводятся в HTTP-коды: 23P01 ⭢ 409 (пересечение по времени), "
+        "U0001 ⭢ 422 (вне рабочего интервала), U0002 ⭢ 422 (услуга не назначена мастеру), "
+        "U0003 ⭢ 409 (недопустимый переход статуса), U0004 ⭢ 422 (нет материала), "
+        "U0005 ⭢ 403 (журнал склада неизменяем), U0006 ⭢ 422 (нет цены), "
+        "23514 ⭢ 400, 23505 ⭢ 409, 23503 ⭢ 409. В ответе есть поля detail и code."
+    ),
     "SERVE_INCLUDE_SCHEMA": False,
 }
 
