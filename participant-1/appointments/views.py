@@ -25,12 +25,18 @@ APPOINTMENT_RELATED = ("client", "master", "service")
 
 def visible_appointments(user):
     queryset = Appointment.objects.select_related(*APPOINTMENT_RELATED).all()
+
+    if not getattr(user, "is_authenticated", False):
+        return queryset.none()
+
     if user.role == "master":
         queryset = queryset.filter(master_id=user.master_id)
+
     return queryset
 
 
 class AppointmentListView(generics.ListAPIView):
+    queryset = Appointment.objects.none()
     serializer_class = AppointmentSerializer
     permission_classes = [IsAdminOrOwnMaster]
     filterset_fields = {
@@ -275,10 +281,14 @@ class FreeSlotsView(APIView):
 
 
 class ClientHistoryView(generics.ListAPIView):
+    queryset = Appointment.objects.none()
     serializer_class = ClientHistorySerializer
     permission_classes = [IsAdminOrOwnMaster]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return self.queryset.none()
+
         from catalog.models import Client
 
         client_id = self.kwargs["client_id"]
@@ -287,6 +297,8 @@ class ClientHistoryView(generics.ListAPIView):
         queryset = Appointment.objects.filter(client_id=client_id).select_related(
             "client", "master", "service", "review"
         )
+
         if self.request.user.role == "master":
             queryset = queryset.filter(master_id=self.request.user.master_id)
+
         return queryset.order_by("-starts_at", "-id")

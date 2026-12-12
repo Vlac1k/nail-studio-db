@@ -1,5 +1,8 @@
 import psycopg
 import pytest
+from zoneinfo import ZoneInfo
+
+MOSCOW = ZoneInfo("Europe/Moscow")
 
 
 def demo_ids(db):
@@ -43,7 +46,7 @@ def test_reschedule_cancel_and_no_show_write_events(db):
     moved = db.execute(
         "SELECT starts_at, status FROM appointment WHERE id = %s", [first_id]
     ).fetchone()
-    assert moved[0].hour == 10
+    assert moved[0].astimezone(MOSCOW).hour == 10
     assert moved[1] == "scheduled"
     assert (
         db.execute(
@@ -146,7 +149,12 @@ def test_get_free_slots_excludes_busy_master_time(db):
     ).fetchall()
 
     assert slots
-    assert all(not (start.hour == 9 and start.minute == 0) for start, _ in slots)
+    assert all(
+        not (
+            start.astimezone(MOSCOW).hour == 9 and start.astimezone(MOSCOW).minute == 0
+        )
+        for start, _ in slots
+    )
 
 
 def test_complete_appointment_successfully_consumes_material_and_writes_event(db):

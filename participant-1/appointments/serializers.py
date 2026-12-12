@@ -1,7 +1,7 @@
 from rest_framework import serializers
-
 from appointments.models import Appointment, Review
 from catalog.models import Client, Master, Service
+from drf_spectacular.utils import extend_schema_field
 
 
 class AppointmentSerializer(serializers.ModelSerializer):
@@ -101,12 +101,14 @@ class ClientHistorySerializer(AppointmentSerializer):
     class Meta(AppointmentSerializer.Meta):
         fields = AppointmentSerializer.Meta.fields + ["review_rating", "review_comment"]
 
+    @extend_schema_field(serializers.IntegerField(allow_null=True))
     def get_review_rating(self, obj):
         try:
             return obj.review.rating
         except Review.DoesNotExist:
             return None
 
+    @extend_schema_field(serializers.CharField(allow_null=True))
     def get_review_comment(self, obj):
         try:
             return obj.review.comment
