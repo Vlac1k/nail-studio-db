@@ -1,0 +1,18 @@
+-- Бизнес-функции записей и склада: единый источник —
+-- participant-1/studio_db/migrations/sql/0006_appointment_api.sql (участник 3).
+--
+-- Не дублировать и не переопределять здесь:
+--   complete_appointment, reschedule_appointment, cancel_appointment,
+--   mark_no_show, get_free_slots, post_stock_operation.
+--
+-- Согласованный формат lines для post_stock_operation:
+--   [{"material_id": 1, "quantity_delta": -2}]
+--   receipt  → quantity_delta > 0
+--   consumption → quantity_delta < 0 (+ appointment_id)
+--   adjustment → quantity_delta <> 0
+--
+-- Отчётные функции участника 2:
+--   studio.report_weekly_master_load(p_week_from, p_week_to)
+--   studio.report_material_forecast(p_lookback_days, p_horizon_days)
+-- устанавливаются миграцией 0009_participant2_reports.py
+-- (см. participant-1/studio_db/migrations/sql/0009_reports.sql).
