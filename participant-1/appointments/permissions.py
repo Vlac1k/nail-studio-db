@@ -20,10 +20,6 @@ class IsAdminOrOwnMaster(BasePermission):
         return request.user.role == "master" and obj.master_id == request.user.master_id
 
 
-class IsAdminOrOwnMasterResult(IsAdminOrOwnMaster):
-    """Администратор и мастер своей записи могут отмечать результат визита."""
-
-
 class IsAdminOnly(BasePermission):
     message = "Операция доступна только администратору."
 

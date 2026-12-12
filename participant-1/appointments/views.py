@@ -65,6 +65,11 @@ class AppointmentDetailView(generics.RetrieveAPIView):
 class AppointmentCollectionView(AppointmentListView):
     """GET - список, POST - создание записи по адресу /api/appointments/."""
 
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsAdminOnly()]
+        return super().get_permissions()
+
     @extend_schema(
         request=CreateAppointmentSerializer,
         responses={201: AppointmentSerializer},
@@ -75,8 +80,7 @@ class AppointmentCollectionView(AppointmentListView):
         ),
     )
     def post(self, request, *args, **kwargs):
-        if request.user.role != "admin":
-            raise PermissionDenied("Создавать записи может только администратор.")
+        serializer = CreateAppointmentSerializer(data=request.data)
 
         serializer = CreateAppointmentSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
