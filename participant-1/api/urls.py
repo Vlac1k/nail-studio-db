@@ -40,4 +40,5 @@ urlpatterns = [
         MasterServiceDeleteView.as_view(),
     ),
     path("", include(router.urls)),
+    path("reports/", include("reports.urls")),
 ]
