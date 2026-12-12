@@ -1,17 +1,9 @@
--- триггер статусов + аудит
+-- Источник для миграции participant-1/.../sql/0008_triggers_audit.sql
+-- Устанавливается через: 0008_participant2_audit.py
 
--- Зоны ответственности на appointment (оба BEFORE/AFTER, без конфликта логики):
---   appointment_guard (0003 / check_booking):
---     - запрет менять client_id, service_id, agreed_price, duration_min, created_at;
---     - из конечного статуса нельзя менять строку целиком;
---     - перенос (master/starts/ends) только при status = scheduled;
---     - услуга назначена мастеру; запись внутри work_interval; lock_master.
---   appointment_status_guard (участник 2 / enforce_status_transition):
---     - только смена status: scheduled → completed|cancelled|no_show;
---     - из конечных статусов переходы запрещены (U0003).
--- Порядок имён: appointment_guard, затем appointment_status_guard (алфавит PG).
+SET search_path TO studio, public;
 
-CREATE OR REPLACE FUNCTION enforce_status_transition()
+CREATE OR REPLACE FUNCTION studio.enforce_status_transition()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = pg_catalog, studio, pg_temp
@@ -31,12 +23,12 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS appointment_status_guard ON appointment;
+DROP TRIGGER IF EXISTS appointment_status_guard ON studio.appointment;
 CREATE TRIGGER appointment_status_guard
-    BEFORE UPDATE ON appointment
-    FOR EACH ROW EXECUTE FUNCTION enforce_status_transition();
+    BEFORE UPDATE ON studio.appointment
+    FOR EACH ROW EXECUTE FUNCTION studio.enforce_status_transition();
 
-CREATE OR REPLACE FUNCTION write_audit_log()
+CREATE OR REPLACE FUNCTION studio.write_audit_log()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -52,27 +44,27 @@ BEGIN
     END;
 
     IF TG_OP = 'INSERT' THEN
-        INSERT INTO audit_log(table_name, operation, actor_id, old_data, new_data)
+        INSERT INTO studio.audit_log(table_name, operation, actor_id, old_data, new_data)
         VALUES (TG_TABLE_NAME, 'INSERT', actor, NULL, to_jsonb(NEW));
         RETURN NEW;
     ELSIF TG_OP = 'UPDATE' THEN
-        INSERT INTO audit_log(table_name, operation, actor_id, old_data, new_data)
+        INSERT INTO studio.audit_log(table_name, operation, actor_id, old_data, new_data)
         VALUES (TG_TABLE_NAME, 'UPDATE', actor, to_jsonb(OLD), to_jsonb(NEW));
         RETURN NEW;
     ELSE
-        INSERT INTO audit_log(table_name, operation, actor_id, old_data, new_data)
+        INSERT INTO studio.audit_log(table_name, operation, actor_id, old_data, new_data)
         VALUES (TG_TABLE_NAME, 'DELETE', actor, to_jsonb(OLD), NULL);
         RETURN OLD;
     END IF;
 END;
 $$;
 
-DROP TRIGGER IF EXISTS audit_appointment ON appointment;
+DROP TRIGGER IF EXISTS audit_appointment ON studio.appointment;
 CREATE TRIGGER audit_appointment
-    AFTER INSERT OR UPDATE OR DELETE ON appointment
-    FOR EACH ROW EXECUTE FUNCTION write_audit_log();
+    AFTER INSERT OR UPDATE OR DELETE ON studio.appointment
+    FOR EACH ROW EXECUTE FUNCTION studio.write_audit_log();
 
-DROP TRIGGER IF EXISTS audit_service_price ON service_price;
+DROP TRIGGER IF EXISTS audit_service_price ON studio.service_price;
 CREATE TRIGGER audit_service_price
-    AFTER INSERT OR UPDATE OR DELETE ON service_price
-    FOR EACH ROW EXECUTE FUNCTION write_audit_log();
+    AFTER INSERT OR UPDATE OR DELETE ON studio.service_price
+    FOR EACH ROW EXECUTE FUNCTION studio.write_audit_log();
