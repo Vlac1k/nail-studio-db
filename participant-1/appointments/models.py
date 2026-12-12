@@ -44,7 +44,7 @@ class AppointmentEvent(models.Model):
 
 
 class Review(models.Model):
-    id = models.BigIntegerField(primary_key=True)
+    id = models.BigAutoField(primary_key=True)
     appointment = models.OneToOneField(
         Appointment, db_column="appointment_id", on_delete=models.DO_NOTHING
     )

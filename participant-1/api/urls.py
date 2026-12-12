@@ -11,6 +11,8 @@ from catalog.views import (
     ServiceViewSet,
 )
 from schedule.views import WorkIntervalViewSet
+from appointments.review_views import ReviewViewSet
+from appointments.views import ClientHistoryView
 
 router = SimpleRouter()
 router.register("clients", ClientViewSet, basename="client")
@@ -20,8 +22,16 @@ router.register("service-prices", ServicePriceViewSet, basename="service-price")
 router.register("master-services", MasterServiceViewSet, basename="master-service")
 router.register("materials", MaterialViewSet, basename="material")
 router.register("work-intervals", WorkIntervalViewSet, basename="work-interval")
+router.register("reviews", ReviewViewSet, basename="review")
 
 urlpatterns = [
+    path("appointments/", include("appointments.urls")),
+    path("stock/", include("inventory.urls")),
+    path(
+        "clients/<int:client_id>/history/",
+        ClientHistoryView.as_view(),
+        name="client-history",
+    ),
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
     path("docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
     path("auth/", include("accounts.urls")),

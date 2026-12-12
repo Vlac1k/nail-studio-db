@@ -42,6 +42,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      - ./:/app
     entrypoint: ["python", "manage.py"]
   test:
     build: .
@@ -54,6 +56,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      - ./:/app
     entrypoint: ["python", "-m", "pytest"]
 volumes:
   pgdata:
