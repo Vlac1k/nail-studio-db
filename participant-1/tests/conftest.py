@@ -31,7 +31,11 @@ def manage(database, *arguments, owner=False):
         }
     completed = subprocess.run(
         [sys.executable, "manage.py", *arguments],
-        cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert completed.returncode == 0, completed.stdout + completed.stderr
     return completed.stdout
@@ -71,8 +75,10 @@ def migrated(database):
 def signature(connection, table):
     key = sql.Identifier("id" if table == "service" else "service_id")
     return connection.execute(
-        sql.SQL("SELECT count(*), sum(price), md5(string_agg({0}::text || ':' || price::text, ',' ORDER BY {0})) "
-                "FROM {1}").format(key, sql.Identifier(table))
+        sql.SQL(
+            "SELECT count(*), sum(price), md5(string_agg({0}::text || ':' || price::text, ',' ORDER BY {0})) "
+            "FROM {1}"
+        ).format(key, sql.Identifier(table))
     ).fetchone()
 
 
@@ -93,3 +99,35 @@ def db(demo):
             yield connection
         finally:
             connection.execute("ROLLBACK")
+
+
+@pytest.fixture(scope="session")
+def django_connection(demo, django_db_blocker):
+    """Подключает Django к той же временной БД `demo`"""
+    from django.db import connections
+
+    with django_db_blocker.unblock():
+        connection = connections["default"]
+        connection.close()
+        connection.settings_dict.update(
+            NAME=demo,
+            USER="studio_owner",
+            PASSWORD=os.environ["STUDIO_OWNER_PASSWORD"],
+        )
+        yield connection
+        connection.close()
+
+
+@pytest.fixture
+def api_db(django_connection):
+    """Оборачивает тест в транзакцию и откатывает её, чтобы тестовые записи
+    не накапливались в общей demo-базе между тестами."""
+    from django.db import transaction
+
+    atomic = transaction.atomic()
+    atomic.__enter__()
+    try:
+        yield django_connection
+    finally:
+        transaction.set_rollback(True)
+        atomic.__exit__(None, None, None)

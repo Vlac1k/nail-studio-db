@@ -1,6 +1,6 @@
 from django.db import DatabaseError, connection
 from django.http import JsonResponse
-from django.urls import path
+from django.urls import include, path
 from django.views.decorators.http import require_GET
 
 
@@ -14,4 +14,4 @@ def health(request):
     return JsonResponse({"status": "ok"})
 
 
-urlpatterns = [path("health/", health)]
+urlpatterns = [path("health/", health), path("api/", include("api.urls"))]
