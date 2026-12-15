@@ -1,3 +1,5 @@
+"""Проверки объектов участника 2 после миграций 0007–0009."""
+
 from decimal import Decimal
 
 from test_database import assert_sqlstate, fixture_ids

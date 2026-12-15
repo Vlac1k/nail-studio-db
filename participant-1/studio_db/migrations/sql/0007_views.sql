@@ -52,10 +52,6 @@ GROUP BY 1, 2, 3;
 CREATE UNIQUE INDEX mv_service_stats_monthly_uidx
     ON studio.mv_service_stats_monthly (month, service_id);
 
--- Обычный REFRESH: можно вызывать из транзакции / тестов.
--- Для обновления без долгой блокировки чтения:
---   python manage.py refresh_service_stats
--- (REFRESH MATERIALIZED VIEW CONCURRENTLY вне транзакции).
 CREATE OR REPLACE FUNCTION studio.refresh_service_stats()
 RETURNS void
 LANGUAGE plpgsql
@@ -71,3 +67,4 @@ REVOKE ALL ON FUNCTION studio.refresh_service_stats() FROM PUBLIC;
 GRANT SELECT ON studio.v_schedule, studio.v_client_history, studio.mv_service_stats_monthly
     TO studio_runtime;
 GRANT EXECUTE ON FUNCTION studio.refresh_service_stats() TO studio_runtime;
+
