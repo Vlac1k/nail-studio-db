@@ -1,9 +1,5 @@
 SET search_path TO studio, public;
 
--- Зоны ответственности:
--- appointment_guard (0003): снимок сделки, смена, master_service, lock_master.
--- appointment_status_guard (0008): только переходы status.
-
 CREATE OR REPLACE FUNCTION studio.enforce_status_transition()
 RETURNS trigger
 LANGUAGE plpgsql

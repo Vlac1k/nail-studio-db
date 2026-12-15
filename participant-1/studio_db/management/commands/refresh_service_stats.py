@@ -4,17 +4,16 @@ from django.db import connection
 
 class Command(BaseCommand):
     help = (
-        "Обновляет studio.mv_service_stats_monthly. "
-        "По умолчанию REFRESH ... CONCURRENTLY вне транзакции. "
-        "Первое заполнение выполняется миграцией 0007 (CREATE MATERIALIZED VIEW). "
-        "Флаг --plain вызывает refresh_service_stats() (обычный REFRESH)."
+        "Обновляет mv_service_stats_monthly. "
+        "По умолчанию — CONCURRENTLY вне транзакции (для cron). "
+        "--plain — обычный REFRESH через refresh_service_stats()."
     )
 
     def add_arguments(self, parser):
         parser.add_argument(
             "--plain",
             action="store_true",
-            help="Обычный REFRESH через функцию refresh_service_stats()",
+            help="Обычный REFRESH (можно из тестов / отладки)",
         )
 
     def handle(self, *args, **options):
