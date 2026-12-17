@@ -51,7 +51,7 @@ FOR EACH ROW EXECUTE FUNCTION check_booking();
 
 CREATE FUNCTION protect_master_schedule() RETURNS trigger
 LANGUAGE plpgsql
-SECURITY DEFINER SET search_path = pg_catalog, studio, pg_temp
+SET search_path = pg_catalog, studio, pg_temp
 AS $$
 BEGIN
     PERFORM lock_master(OLD.master_id);
