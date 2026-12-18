@@ -18,7 +18,6 @@ RETURNS TABLE (
 )
 LANGUAGE sql
 STABLE
-SECURITY DEFINER
 SET search_path = pg_catalog, studio, pg_temp
 AS $$
     WITH weekly AS (
@@ -73,7 +72,6 @@ RETURNS TABLE (
 )
 LANGUAGE sql
 STABLE
-SECURITY DEFINER
 SET search_path = pg_catalog, studio, pg_temp
 AS $$
     WITH usage AS (
