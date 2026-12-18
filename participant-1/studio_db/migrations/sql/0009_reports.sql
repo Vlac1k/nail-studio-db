@@ -1,10 +1,6 @@
 SET search_path TO studio, public;
 
--- Отчёт: недельная загрузка мастеров.
--- Статусы: scheduled + completed.
--- Недели: date_trunc('week', starts_at), сортировка master_name, week_start.
--- Первая неделя мастера: prev_load IS NULL, delta IS NULL, is_drop = false.
--- Период API: p_week_from / p_week_to фильтруют week_start (включительно / исключительно справа).
+-- Отчёт: недельная загрузка мастеров
 
 CREATE OR REPLACE FUNCTION studio.report_weekly_master_load(
     p_week_from date DEFAULT NULL,
@@ -62,9 +58,7 @@ AS $$
     ORDER BY m.full_name, c.week_start;
 $$;
 
--- Прогноз материалов: средний дневной расход за lookback дней, days_left, фильтр horizon.
--- Учитываются только operation_type = consumption; расход = sum(-quantity_delta).
--- Материалы без расхода за период не попадают в результат (нет деления на ноль).
+-- Прогноз материалов
 
 CREATE OR REPLACE FUNCTION studio.report_material_forecast(
     p_lookback_days integer DEFAULT 30,
