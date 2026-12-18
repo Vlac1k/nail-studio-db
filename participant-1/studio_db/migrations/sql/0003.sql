@@ -1,4 +1,3 @@
--- This module owns shared invariants. Higher-level procedures use these checks.
 CREATE FUNCTION lock_master(p_id bigint) RETURNS void
 LANGUAGE sql
 SET search_path = pg_catalog, studio, pg_temp

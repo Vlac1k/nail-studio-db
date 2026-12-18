@@ -1,5 +1,4 @@
--- Бизнес-операции записей. Каждая функция вызывается приложением
--- внутри transaction.atomic() и выполняется атомарно.
+-- Бизнес-операции записей
 
 CREATE FUNCTION reschedule_appointment(
     p_appointment_id bigint,
@@ -27,7 +26,6 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = 'U0003', MESSAGE = 'Перенести можно только запланированную запись';
     END IF;
 
-    -- Блокировки мастеров берутся в едином порядке, чтобы снизить риск deadlock.
     PERFORM lock_master(LEAST(old_booking.master_id, p_new_master_id));
     IF old_booking.master_id <> p_new_master_id THEN
         PERFORM lock_master(GREATEST(old_booking.master_id, p_new_master_id));
@@ -122,8 +120,6 @@ BEGIN
     VALUES ('consumption', p_appointment_id, p_actor_id, 'Списание по завершённому посещению')
     RETURNING id INTO operation_id;
 
-    -- Триггер stock_entry_balance атомарно обновляет остатки.
-    -- Если материала не хватает, U0004 откатывает и списание, и статус, и событие.
     INSERT INTO stock_entry(operation_id, material_id, quantity_delta)
     SELECT operation_id, material_id, -quantity
     FROM service_material
